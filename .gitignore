@@ -1,0 +1,5 @@
+app/node_modules/
+test/screenshots/
+test/assets/*.pdf
+.DS_Store
+*.log

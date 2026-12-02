@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>PaperLens · 英文文献阅读器</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f7c8a'/><path d='M9 10h14M9 16h14M9 22h9' stroke='white' stroke-width='2.4' stroke-linecap='round'/></svg>">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5"/><path d="M10 12h6M10 16h6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-highlight" viewBox="0 0 24 24"><path d="M5 15l2 4h10l2-4"/><path d="M9 4h6l1 11H8L9 4z"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9h6M9 13h4"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z"/><path d="M18 15l.9 2.4 2.1.9-2.1.9L18 21.6l-.9-2.4-2.1-.9 2.1-.9z"/></symbol>
+  <symbol id="i-translate" viewBox="0 0 24 24"><path d="M4 6h9M8.5 6c0 4-2 7-4.5 9"/><path d="M5 11c1.6 2.2 3.7 3.8 6 4.6"/><path d="M13 20l4-10 4 10M14.5 16.5h5"/></symbol>
+  <symbol id="i-vocab" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 17h16"/><path d="M9 7h6"/></symbol>
+  <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></symbol>
+  <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-left-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+  <symbol id="i-right-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+</svg>
+
+<div id="app">
+  <header class="topbar">
+    <div class="brand" id="brand" role="button" tabindex="0">
+      <span class="logo"><svg><use href="#i-spark"></use></svg></span>
+      <span class="brand-text"><b>PaperLens</b><small>英文文献阅读器</small></span>
+    </div>
+
+    <div class="topbar-doc" id="topbarDoc" hidden>
+      <button class="icon-btn" id="btnBack" title="返回文献库"><svg><use href="#i-back"></use></svg></button>
+      <div class="doc-headline">
+        <div class="doc-title" id="docTitle">—</div>
+        <div class="doc-sub" id="docSub"></div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div id="homeActions" class="home-actions">
+        <label class="search-box">
+          <svg><use href="#i-search"></use></svg>
+          <input id="librarySearch" placeholder="搜索标题 / 标签" autocomplete="off">
+        </label>
+        <button class="icon-btn" id="btnSettingsHome" title="设置"><svg><use href="#i-settings"></use></svg></button>
+      </div>
+      <div id="readerActions" class="reader-actions" hidden>
+        <span class="provider-chip" id="providerChip" title="当前翻译引擎">Chrome 内置</span>
+        <button class="btn btn-accent btn-sm" id="btnTranslatePage"><svg><use href="#i-translate"></use></svg>翻译本页</button>
+        <button class="icon-btn" id="btnOverlay" title="译文覆盖原文（沉浸模式）"><svg><use href="#i-highlight"></use></svg></button>
+        <button class="icon-btn" id="btnExport" title="导出笔记 / 译文"><svg><use href="#i-download"></use></svg></button>
+        <button class="icon-btn" id="btnSettings" title="设置"><svg><use href="#i-settings"></use></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="view home" id="viewHome">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">PRIVATE · FREE · AI-ASSISTED</div>
+        <h1>把英文文献<br>读成母语。</h1>
+        <p>划词翻译、全文对照、AI 精读、高亮笔记——全部在你自己的电脑上完成。不用订阅，不上传文献，打开即读。</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" id="btnImport"><svg><use href="#i-upload"></use></svg>导入 PDF</button>
+          <button class="btn btn-ghost btn-lg" id="btnHeroSettings"><svg><use href="#i-settings"></use></svg>选择翻译引擎</button>
+        </div>
+        <div class="hero-badges">
+          <span><svg><use href="#i-check"></use></svg>Chrome 离线翻译</span>
+          <span><svg><use href="#i-check"></use></svg>本地存储</span>
+          <span><svg><use href="#i-check"></use></svg>可接入 DeepSeek</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-page">
+          <div class="art-kicker">Attention Is All You Need</div>
+          <div class="art-line w95"></div>
+          <div class="art-line w88"></div>
+          <div class="art-line w92 hl-line"><i></i></div>
+          <div class="art-line w70"></div>
+          <div class="art-line w84"></div>
+          <div class="art-bubble">注意力机制<small>attention mechanism</small></div>
+          <div class="art-line w90"></div>
+          <div class="art-line w60"></div>
+        </div>
+        <div class="art-chip"><svg><use href="#i-spark"></use></svg>AI 正在精读 · 第 3 页</div>
+        <div class="art-card"><b>12</b><span>高亮笔记</span><b>86</b><span>生词</span></div>
+      </div>
+    </section>
+
+    <section class="library">
+      <div class="section-head">
+        <h2>文献库<span class="count" id="docCount">0</span></h2>
+        <div class="section-tools">
+          <button class="btn btn-ghost btn-sm" id="btnImport2"><svg><use href="#i-upload"></use></svg>导入</button>
+        </div>
+      </div>
+      <div class="dropzone" id="dropzone">
+        <svg><use href="#i-upload"></use></svg>
+        <div><b>把 PDF 拖进来</b><span>支持多选；文件只保存在本机浏览器中</span></div>
+        <button class="btn btn-ghost btn-sm">选择文件</button>
+      </div>
+      <div class="doc-grid" id="docGrid"></div>
+      <div class="empty" id="emptyLib" hidden>
+        <svg><use href="#i-doc"></use></svg>
+        <h3>还没有文献</h3>
+        <p>导入第一篇 PDF，开始你的高效阅读。</p>
+        <button class="btn btn-primary" id="btnImport3">导入 PDF</button>
+      </div>
+    </section>
+  </main>
+
+  <main class="view reader" id="viewReader" hidden>
+    <div class="reader-layout">
+      <aside class="side side-left" id="leftPanel">
+        <div class="side-tabs" id="leftTabs">
+          <button class="tab active" data-tab="outline">目录</button>
+          <button class="tab" data-tab="notes">笔记<span class="badge" id="notesBadge" hidden>0</span></button>
+          <button class="tab" data-tab="search">搜索</button>
+        </div>
+        <div class="side-body">
+          <div class="pane active" data-pane="outline"><div class="outline-list" id="outlineList"></div></div>
+          <div class="pane" data-pane="notes"><div class="notes-list" id="notesList"></div></div>
+          <div class="pane" data-pane="search">
+            <div class="search-box full">
+              <svg><use href="#i-search"></use></svg>
+              <input id="docSearchInput" placeholder="搜索全文，回车确认" autocomplete="off">
+            </div>
+            <div class="search-results" id="searchResults"></div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="reader-main">
+        <div class="reader-toolbar">
+          <button class="icon-btn" id="btnToggleLeft" title="收起 / 展开目录"><svg><use href="#i-left-panel"></use></svg></button>
+          <div class="page-nav">
+            <button class="icon-btn" id="btnPrevPage" title="上一页">‹</button>
+            <input class="page-input" id="pageInput" value="1" inputmode="numeric" aria-label="页码">
+            <span class="page-total">/ <span id="pageTotal">0</span></span>
+            <button class="icon-btn" id="btnNextPage" title="下一页">›</button>
+          </div>
+          <div class="zoom">
+            <button class="icon-btn" id="btnZoomOut" title="缩小"><svg><use href="#i-zoom-out"></use></svg></button>
+            <span class="zoom-label" id="zoomLabel">100%</span>
+            <button class="icon-btn" id="btnZoomIn" title="放大"><svg><use href="#i-zoom-in"></use></svg></button>
+            <button class="btn btn-ghost btn-sm" id="btnFit">适应宽度</button>
+          </div>
+          <div class="toolbar-spacer"></div>
+          <button class="icon-btn" id="btnToggleRight" title="收起 / 展开译文面板"><svg><use href="#i-right-panel"></use></svg></button>
+        </div>
+        <div class="pdf-scroll" id="pdfScroll"><div class="pages" id="pages"></div></div>
+        <div class="read-progress"><i id="readProgressBar"></i></div>
+      </section>
+
+      <aside class="side side-right" id="rightPanel">
+        <div class="side-tabs" id="rightTabs">
+          <button class="tab active" data-tab="translate">对照翻译</button>
+          <button class="tab" data-tab="ai">AI 精读</button>
+          <button class="tab" data-tab="vocab">生词本</button>
+        </div>
+        <div class="side-body">
+          <div class="pane active" data-pane="translate">
+            <div class="tr-head">
+              <div class="tr-actions">
+                <button class="btn btn-primary btn-sm" id="btnTranslateAll">翻译整篇</button>
+                <button class="btn btn-ghost btn-sm" id="btnTranslateCur">本页</button>
+                <button class="btn btn-ghost btn-sm" id="btnRetranslate" title="忽略缓存重新翻译本页">重译</button>
+              </div>
+              <div class="tr-status" id="trStatus">译文会缓存在本地，重复阅读不再消耗额度</div>
+              <div class="tr-bar"><i id="trBar"></i></div>
+            </div>
+            <div class="tr-list" id="trList"></div>
+          </div>
+
+          <div class="pane" data-pane="ai">
+            <div class="ai-actions">
+              <button class="ai-quick" data-ai="summarize"><svg><use href="#i-spark"></use></svg>全文速读</button>
+              <button class="ai-quick" data-ai="explain"><svg><use href="#i-note"></use></svg>精读本页</button>
+              <button class="ai-quick" data-ai="glossary"><svg><use href="#i-vocab"></use></svg>术语表</button>
+              <button class="ai-quick" data-ai="exportNotes"><svg><use href="#i-download"></use></svg>导出笔记</button>
+            </div>
+            <div class="ai-chat" id="aiChat"></div>
+            <div class="ai-input">
+              <textarea id="aiInput" rows="2" placeholder="针对这篇论文提问… Enter 发送 / Shift+Enter 换行"></textarea>
+              <button class="btn btn-primary btn-sm" id="btnAiSend">发送</button>
+            </div>
+          </div>
+
+          <div class="pane" data-pane="vocab">
+            <div class="vocab-head">
+              <div class="search-box small"><svg><use href="#i-search"></use></svg><input id="vocabSearch" placeholder="筛选生词"></div>
+              <button class="btn btn-ghost btn-sm" id="btnExportVocab">导出</button>
+            </div>
+            <div class="vocab-list" id="vocabList"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<div id="selPopup" class="sel-popup" hidden></div>
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+<div id="dropOverlay" class="drop-overlay" hidden><div><svg><use href="#i-upload"></use></svg><b>松开即可导入 PDF</b></div></div>
+<input type="file" id="fileInput" accept="application/pdf,.pdf" multiple hidden>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
