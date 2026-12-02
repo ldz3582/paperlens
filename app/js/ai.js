@@ -1,9 +1,22 @@
 // AI 能力：全文速读、段落精读、问答、术语表、高质量翻译
-import { settings } from './store.js';
+import { settings, persistSettings } from './store.js';
+import { canonicalModelId } from './util.js';
 import { apiFetch } from './net.js';
 
 export function aiReady() {
   return !!(settings.ai && settings.ai.apiKey);
+}
+
+function resolvedModel() {
+  const fixed = canonicalModelId(settings.ai.baseUrl, settings.ai.model);
+  if (fixed && fixed !== settings.ai.model) {
+    settings.ai.model = fixed;
+    persistSettings();
+  }
+  if (/commandcode\.ai/i.test(settings.ai.baseUrl || '') && fixed && !fixed.includes('/')) {
+    throw new Error('模型 ID 格式不对：Command Code 需要形如 deepseek/deepseek-v4.1-flash 的 ID，请在设置里点「读取模型」选择');
+  }
+  return fixed;
 }
 
 function aiUrl() {
@@ -14,7 +27,7 @@ function aiUrl() {
 export async function chatComplete(messages, opts = {}) {
   if (!aiReady()) throw new Error('未配置 AI：请在「设置 → AI」填写 API Key');
   const body = {
-    model: settings.ai.model || 'deepseek-chat',
+    model: resolvedModel() || 'deepseek-chat',
     messages,
     temperature: opts.temperature ?? settings.ai.temperature ?? 0.3,
     stream: false,
@@ -42,7 +55,7 @@ export async function chatComplete(messages, opts = {}) {
 export async function chatStream(messages, { onDelta, signal, maxTokens = 4096, temperature = 0.3 } = {}) {
   if (!aiReady()) throw new Error('未配置 AI：请在「设置 → AI」填写 API Key');
   const body = {
-    model: settings.ai.model || 'deepseek-chat',
+    model: resolvedModel() || 'deepseek-chat',
     messages,
     temperature,
     stream: true,

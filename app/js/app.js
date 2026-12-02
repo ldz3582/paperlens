@@ -1,7 +1,7 @@
 // PaperLens 主应用
 import {
   $, $$, h, uid, debounce, throttle, clamp, fmtBytes, fmtDate, escapeHtml,
-  download, copyText, toast, mdToHtml, sentenceAround,
+  download, copyText, toast, mdToHtml, sentenceAround, canonicalModelId,
 } from './util.js';
 import { Docs, Notes, Vocab, Cache, settings, persistSettings } from './store.js';
 import { Viewer, inspectPdf } from './viewer.js';
@@ -12,7 +12,7 @@ import {
 import { aiReady, chatStream, PROMPTS, buildPaperContext } from './ai.js';
 import { apiFetch } from './net.js';
 
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.3';
 const $id = (id) => document.getElementById(id);
 
 const state = {
@@ -120,6 +120,12 @@ async function init() {
   bindKeyboard();
   bindDrop();
   bindTranslatorProgress();
+
+  const fixedModel = canonicalModelId(settings.ai.baseUrl, settings.ai.model);
+  if (fixedModel && fixedModel !== settings.ai.model) {
+    settings.ai.model = fixedModel;
+    persistSettings();
+  }
 
   state.vocab = await Vocab.list();
   renderVocab();
@@ -1575,6 +1581,13 @@ function aiPane() {
   };
   preset.value = inferPreset();
   updateHint();
+  const fixedOnOpen = canonicalModelId(base.value, model.value);
+  if (fixedOnOpen && fixedOnOpen !== model.value) {
+    model.value = fixedOnOpen;
+    settings.ai.model = fixedOnOpen;
+    persistSettings();
+    planHint.innerHTML += `<br><span style="color:var(--accent)">已自动修正模型 ID：${fixedOnOpen}</span>`;
+  }
 
   preset.addEventListener('change', () => {
     const p = presets[preset.value];
@@ -1616,7 +1629,15 @@ function aiPane() {
   const out = h('div', { class: 'hint', style: { marginTop: '6px' } });
   const btn = h('button', { class: 'btn btn-accent btn-sm', text: '测试连接', onclick: async () => {
     btn.disabled = true;
-    out.textContent = '正在测试…';
+    const fixed = canonicalModelId(base.value, model.value);
+    if (fixed && fixed !== model.value) {
+      model.value = fixed;
+      settings.ai.model = fixed;
+      persistSettings();
+      out.textContent = `已修正模型 ID 为 ${fixed}，正在测试…`;
+    } else {
+      out.textContent = '正在测试…';
+    }
     try {
       const m = await import('./ai.js');
       const r = await m.chatComplete([{ role: 'user', content: '只回复两个字：正常' }], { maxTokens: 32 });

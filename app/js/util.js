@@ -214,6 +214,32 @@ export function mdToHtml(md = '') {
   return out.join('');
 }
 
+// Command Code 常见错误模型名 → 真实模型 ID
+const CC_MODEL_ALIASES = new Map([
+  ['deepseekv41', 'deepseek/deepseek-v4.1-flash'],
+  ['deepseekv41flash', 'deepseek/deepseek-v4.1-flash'],
+  ['deepseekv41latest', 'deepseek/deepseek-v4.1-flash'],
+  ['deepseekv4', 'deepseek/deepseek-v4-flash'],
+  ['deepseekv4flash', 'deepseek/deepseek-v4-flash'],
+  ['deepseekv4pro', 'deepseek/deepseek-v4-pro'],
+  ['deepseekchat', 'deepseek/deepseek-v4.1-flash'],
+  ['deepseekv3', 'deepseek/deepseek-v4.1-flash'],
+  ['deepseekv3chat', 'deepseek/deepseek-v4.1-flash'],
+]);
+
+export function canonicalModelId(baseUrl = '', model = '') {
+  const m = String(model || '').trim();
+  if (!m) return m;
+  if (!/commandcode\.ai/i.test(baseUrl || '')) return m;
+  if (m.includes('/')) return m; // 已经是合法 ID
+  const n = m.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (CC_MODEL_ALIASES.has(n)) return CC_MODEL_ALIASES.get(n);
+  if (/deepseek/.test(n) && /v41/.test(n)) return 'deepseek/deepseek-v4.1-flash';
+  if (/deepseek/.test(n) && /v4/.test(n) && /pro/.test(n)) return 'deepseek/deepseek-v4-pro';
+  if (/deepseek/.test(n) && /v4/.test(n)) return 'deepseek/deepseek-v4-flash';
+  return m;
+}
+
 export function sentenceAround(text, start, end) {
   const isEnd = (ch) => /[.!?。！？]/.test(ch);
   let s = start;
