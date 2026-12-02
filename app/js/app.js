@@ -12,6 +12,7 @@ import {
 import { aiReady, chatStream, PROMPTS, buildPaperContext } from './ai.js';
 import { apiFetch } from './net.js';
 
+const APP_VERSION = '1.0.2';
 const $id = (id) => document.getElementById(id);
 
 const state = {
@@ -1388,7 +1389,7 @@ function openSettings(tab = 'translation') {
     body,
     headExtra: tabsBar,
     footer: [
-      h('span', { class: 'hint', text: '设置会自动保存，仅存在本机' }),
+      h('span', { class: 'hint', text: `设置会自动保存，仅存在本机 · v${APP_VERSION}` }),
       h('div', { class: 'spacer' }),
       h('button', { class: 'btn btn-primary', onclick: () => api.close(), text: '完成' }),
     ],
@@ -1521,7 +1522,29 @@ function aiPane() {
   const temp = h('input', { class: 'input', type: 'number', min: '0', max: '1.5', step: '0.1', value: String(settings.ai.temperature) });
   const datalist = h('datalist', { id: 'aiModelList' });
   model.setAttribute('list', 'aiModelList');
+  const modelSelect = h('select', { class: 'select ai-model-select', style: { display: 'none' } });
+  let catalog = [];
   const planHint = h('div', { class: 'hint', style: { marginTop: '4px', lineHeight: '1.7' } });
+
+  const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const setModel = (id, message) => {
+    model.value = id;
+    settings.ai.model = id;
+    persistSettings();
+    if (modelSelect.value !== id) modelSelect.value = id;
+    if (message) toast(message, 'success', 3200);
+  };
+  const guessModel = (value) => {
+    const n = norm(value);
+    if (!n || !catalog.length) return null;
+    let hits = catalog.filter((m) => norm(m.id) === n || norm(m.name) === n);
+    if (!hits.length) {
+      hits = catalog.filter((m) => norm(m.name).includes(n) || norm(m.id).includes(n));
+    }
+    if (!hits.length) return null;
+    hits.sort((a, b) => a.id.length - b.id.length);
+    return hits[0];
+  };
 
   const presets = {
     commandcode: { base: 'https://api.commandcode.ai/provider/v1', model: 'deepseek/deepseek-v4.1-flash' },
@@ -1532,9 +1555,8 @@ function aiPane() {
   const updateHint = () => {
     const id = preset.value;
     if (id === 'commandcode') {
-      planHint.innerHTML = 'Key 在 <b>commandcode.ai/studio</b> 生成，和 CLI 共用。'
-        + '<br>GOAT / Pro / Max 套餐的额度可直接抵扣 API；Go 套餐的 API 请求走 credits（按上游原价，无加价）。'
-        + '<br>推荐 <code>deepseek/deepseek-v4.1-flash</code>（中文好、速度快、便宜）；也支持 Kimi、GLM、Qwen 等 100+ 模型。';
+      planHint.innerHTML = 'Key 在 <b>commandcode.ai/studio</b> 生成。GOAT / Pro / Max 额度可抵扣 API；Go 套餐的 API 走 credits（原价）。'
+        + '<br>推荐 <code>deepseek/deepseek-v4.1-flash</code>，支持 Kimi、GLM、Qwen 等 100+ 模型。';
     } else if (id === 'deepseek') {
       planHint.innerHTML = 'DeepSeek 官方 Key：<b>platform.deepseek.com</b>。按 token 计费，读一篇论文通常几分钱。';
     } else if (id === 'openai') {
@@ -1575,8 +1597,19 @@ function aiPane() {
   wrap.append(formRow('API Base URL', base, 'Command Code 为 https://api.commandcode.ai/provider/v1'));
   wrap.append(formRow('API Key', key, '只保存在本机浏览器 localStorage 中，不会上传到任何第三方'));
   const loadBtn = h('button', { class: 'btn btn-ghost btn-sm', text: '读取模型' });
-  wrap.append(formRow('模型', h('div', { style: { display: 'flex', gap: '6px' } }, model, loadBtn), '可直接输入，或点「读取模型」从服务商拉取'));
+  wrap.append(formRow('模型', h('div', { style: { display: 'flex', gap: '6px' } }, model, loadBtn), '必须填 API 的模型 ID（不是展示名），例如 deepseek/deepseek-v4.1-flash；点「读取模型」可直接选择'));
+  wrap.append(modelSelect);
   wrap.append(datalist);
+
+  model.addEventListener('blur', () => {
+    if (!model.value.trim() || !catalog.length) return;
+    if (catalog.some((m) => m.id === model.value.trim())) return;
+    const g = guessModel(model.value.trim());
+    if (g) setModel(g.id, `已自动修正为模型 ID：${g.id}`);
+  });
+  modelSelect.addEventListener('change', () => {
+    if (modelSelect.value) setModel(modelSelect.value);
+  });
   wrap.append(formRow('温度', temp, '0 更稳定，0.3~0.7 更发散'));
   wrap.append(planHint);
 
@@ -1590,8 +1623,18 @@ function aiPane() {
       out.textContent = `✓ 连接成功：${r.slice(0, 50)}`;
       out.style.color = 'var(--accent)';
     } catch (e) {
-      out.textContent = `✗ ${e.message}`;
+      const msg = e.message || String(e);
+      out.textContent = `✗ ${msg}`;
       out.style.color = 'var(--danger)';
+      if (/unsupported_model|is not supported|model.*not.*found/i.test(msg)) {
+        out.append(h('div', { class: 'hint', style: { marginTop: '6px' } },
+          '模型字段要填 API 的模型 ID，不是展示名。Command Code 请用 ',
+          h('code', { text: 'deepseek/deepseek-v4.1-flash' }),
+          ' 这样的 ID；点「读取模型」可以直接下拉选择。'));
+        if (!catalog.length) loadBtn.click();
+      } else if (/401|unauthorized|invalid.*token/i.test(msg)) {
+        out.append(h('div', { class: 'hint', style: { marginTop: '6px' }, text: 'Key 无效或未授权：请到 commandcode.ai/studio 重新生成 API Key。' }));
+      }
     } finally { btn.disabled = false; }
   } });
 
@@ -1608,21 +1651,34 @@ function aiPane() {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const j = await r.json();
       const arr = j.data || j.models || [];
-      const ids = arr
+      catalog = arr
         .filter((m) => {
           const eps = m.supported_endpoints;
           return !eps || eps.some((e) => /chat\/completions/.test(e));
         })
-        .map((m) => m.id || m.name)
-        .filter(Boolean);
+        .map((m) => ({ id: m.id || m.name, name: m.name || '' }))
+        .filter((m) => m.id);
       datalist.textContent = '';
-      ids.forEach((id) => datalist.append(h('option', { value: id })));
-      out.textContent = `共读取到 ${ids.length} 个可用模型，点模型输入框可下拉选择`;
+      catalog.forEach((m) => datalist.append(h('option', { value: m.id })));
+      modelSelect.textContent = '';
+      modelSelect.append(h('option', { value: '', text: `从 ${catalog.length} 个模型中选择…` }));
+      catalog.forEach((m) => modelSelect.append(h('option', {
+        value: m.id,
+        text: m.name ? `${m.name} — ${m.id}` : m.id,
+      })));
+      modelSelect.style.display = 'block';
+      if (catalog.some((m) => m.id === model.value.trim())) modelSelect.value = model.value.trim();
+      out.textContent = `共读取到 ${catalog.length} 个可用模型，可直接在上方下拉选择`;
       out.style.color = 'var(--accent)';
-      if (!model.value && ids.length) {
-        model.value = ids[0];
-        settings.ai.model = ids[0];
-        persistSettings();
+      if (model.value && !catalog.some((m) => m.id === model.value.trim())) {
+        const original = model.value.trim();
+        const g = guessModel(original);
+        if (g) {
+          setModel(g.id);
+          out.textContent += `；已把「${original}」修正为 ${g.id}`;
+        }
+      } else if (!model.value && catalog.length) {
+        setModel(catalog[0].id);
       }
     } catch (e) {
       out.textContent = `✗ 读取失败：${e.message}`;

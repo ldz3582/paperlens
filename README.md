@@ -76,6 +76,8 @@ node server.mjs --open
 打开 <http://127.0.0.1:4173/>，把 PDF 拖进窗口即可。
 
 > 不要直接双击 `index.html`：PDF.js worker 和本地代理需要 HTTP 服务。
+>
+> 更新代码后如果界面没变化，按 `Cmd/Ctrl + Shift + R` 强制刷新（设置页右下角会显示版本号）。
 
 ## 使用说明
 
@@ -120,7 +122,9 @@ node server.mjs --open
 
 1. 登录 [commandcode.ai/studio](https://commandcode.ai/studio) → **API Keys** → 生成 Key（和 CLI 共用）
 2. 本应用「设置 → AI」→ 服务商预设选 **Command Code (Provider API)**
-3. 粘贴 Key，点 **读取模型**，选择 `deepseek/deepseek-v4.1-flash`（推荐，中文好、快、便宜）
+3. 粘贴 Key，点 **读取模型**，在下拉里选择 `deepseek/deepseek-v4.1-flash`（推荐，中文好、快、便宜）
+
+> 模型字段必须填 API 的模型 ID，**不是界面展示名**。`deepseekV4.1` 会报 `unsupported_model`，正确写法是 `deepseek/deepseek-v4.1-flash`。新版会自动纠正常见错名，并支持下拉选择。
 4. 点 **测试连接**，成功后所有划词翻译、全文翻译、AI 精读都会走你的订阅
 
 额度规则（以官网为准）：
